@@ -1,0 +1,26 @@
+<div class="shell" [class.menu-open]="open()" (window:keydown.escape)="open.set(false)">
+  @if (open()) {
+    <button class="shade" aria-label="Close navigation" (click)="open.set(false)"></button>
+  }
+  <app-sidebar (close)="open.set(false)" />
+  <div class="content">
+    <app-navbar (menu)="open.set(true)" />
+    <main class="page">
+      @if (lib.problem()) {
+        <section role="alert" class="warning spread">
+          {{ lib.problem() }} <button class="btn ghost" (click)="lib.reload()">Retry</button>
+        </section>
+      }
+      @if (lib.ready()) {
+        <router-outlet />
+      } @else if (lib.loading()) {
+        <p role="status">Loading library…</p>
+      }
+    </main>
+  </div>
+  @if (lib.notice()) {
+    <div class="toast" role="status">
+      <i aria-hidden="true" class="bi bi-check-circle-fill"></i>{{ lib.notice() }}
+    </div>
+  }
+</div>

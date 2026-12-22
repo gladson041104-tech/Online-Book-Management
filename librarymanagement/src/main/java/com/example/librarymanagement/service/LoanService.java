@@ -9,6 +9,8 @@ public interface LoanService {
 
     LoanResponseDTO issueBook(LoanRequestDTO dto);
 
+    LoanResponseDTO settleFine(Long loanId);
+
     LoanResponseDTO returnBook(Long loanId);
 
     List<LoanResponseDTO> getAllLoans();

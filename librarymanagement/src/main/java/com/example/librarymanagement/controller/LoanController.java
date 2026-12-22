@@ -1,4 +1,3 @@
-
 package com.example.librarymanagement.controller;
 
 import java.util.List;
@@ -26,7 +25,6 @@ public class LoanController {
     @PostMapping("/issue")
     public ResponseEntity<LoanResponseDTO> issueBook(
             @Valid @RequestBody LoanRequestDTO dto) {
-
         return ResponseEntity.status(HttpStatus.CREATED)
             .body(loanService.issueBook(dto));
     }
@@ -35,16 +33,19 @@ public class LoanController {
     @PutMapping("/return/{id}")
     public ResponseEntity<LoanResponseDTO> returnBook(
             @PathVariable Long id) {
-
         return ResponseEntity.ok(
             loanService.returnBook(id)
         );
     }
 
+    @PutMapping("/{id}/fine-paid")
+    public LoanResponseDTO settle(@PathVariable Long id) {
+        return loanService.settleFine(id);
+    }
+
     // Get All Loans
     @GetMapping
     public ResponseEntity<List<LoanResponseDTO>> getAllLoans() {
-
         return ResponseEntity.ok(loanService.getAllLoans());
     }
 
@@ -52,10 +53,8 @@ public class LoanController {
     @GetMapping("/member/{memberId}")
     public ResponseEntity<List<LoanResponseDTO>> getLoansByMember(
             @PathVariable Long memberId) {
-
         return ResponseEntity.ok(
             loanService.getLoansByMember(memberId)
         );
     }
 }
-

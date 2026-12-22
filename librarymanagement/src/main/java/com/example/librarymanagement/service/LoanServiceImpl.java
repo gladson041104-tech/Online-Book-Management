@@ -1,4 +1,3 @@
-
 package com.example.librarymanagement.service;
 
 import java.time.LocalDate;
@@ -21,12 +20,14 @@ public class LoanServiceImpl implements LoanService {
     private final MemberRepository memberRepository;
     private final LoanRepository loanRepository;
     private final LoanMapper loanMapper;
+    private final SettingsRepository settings;
 
     public LoanServiceImpl(
             BookRepository bookRepository,
             MemberRepository memberRepository,
             LoanRepository loanRepository,
-            LoanMapper loanMapper) {
+            LoanMapper loanMapper, SettingsRepository settings) {
+        this.settings = settings;
 
         this.bookRepository = bookRepository;
         this.memberRepository = memberRepository;
@@ -37,7 +38,7 @@ public class LoanServiceImpl implements LoanService {
     @Override
     public LoanResponseDTO issueBook(LoanRequestDTO dto) {
 
-        Book book = bookRepository.findById(dto.getBookId())
+        Book book = bookRepository.lockById(dto.getBookId())
             .orElseThrow(() ->
                 new ResourceNotFoundException("Book not found")
             );
@@ -47,7 +48,10 @@ public class LoanServiceImpl implements LoanService {
                 new ResourceNotFoundException("Member not found")
             );
 
-        if (book.getAvailableCopies() <= 0) {
+        if (!"ROLE_USER".equals(member.getRole())) {
+            throw new IllegalArgumentException("Choose a registered borrower");
+        }
+        if (book.getAvailableCopies() == null || book.getAvailableCopies() <= 0) {
             throw new IllegalArgumentException(
                 "Book is not available"
             );
@@ -63,8 +67,10 @@ public class LoanServiceImpl implements LoanService {
 
         loan.setBook(book);
         loan.setMember(member);
+        LibrarySettings policy = settings.current();
         loan.setIssueDate(LocalDate.now());
-        loan.setDueDate(LocalDate.now().plusDays(14));
+        loan.setDueDate(loan.getIssueDate().plusDays(policy.getLoanDays()));
+        loan.setDailyFine(policy.getDailyFine());
         loan.setStatus("ISSUED");
 
         return loanMapper.toDTO(loanRepository.save(loan));
@@ -73,7 +79,7 @@ public class LoanServiceImpl implements LoanService {
     @Override
     public LoanResponseDTO returnBook(Long loanId) {
 
-        Loan loan = loanRepository.findById(loanId)
+        Loan loan = loanRepository.lockById(loanId)
             .orElseThrow(() ->
                 new ResourceNotFoundException("Loan not found")
             );
@@ -84,7 +90,10 @@ public class LoanServiceImpl implements LoanService {
             );
         }
 
-        Book book = loan.getBook();
+        Book book = bookRepository.lockById(loan.getBook().getId()).orElseThrow();
+        if (book.getAvailableCopies() >= book.getTotalCopies()) {
+            throw new IllegalArgumentException("Inventory mismatch. Check this book before returning.");
+        }
 
         book.setAvailableCopies(
             book.getAvailableCopies() + 1
@@ -99,9 +108,20 @@ public class LoanServiceImpl implements LoanService {
     }
 
     @Override
+    public LoanResponseDTO settleFine(Long loanId) {
+        Loan loan = loanRepository.lockById(loanId)
+                .orElseThrow(() -> new ResourceNotFoundException("Loan not found"));
+        if (!"RETURNED".equals(loan.getStatus()) || loan.fine(LocalDate.now()).signum() <= 0) {
+            throw new IllegalArgumentException("Only a returned loan with an outstanding fine can be settled.");
+        }
+        if (loan.isFinePaid()) throw new IllegalArgumentException("This fine was already recorded as paid.");
+        loan.setFinePaid(true);
+        return loanMapper.toDTO(loan);
+    }
+
+    @Override
     @Transactional(readOnly = true)
     public List<LoanResponseDTO> getAllLoans() {
-
         return loanRepository.findAll()
             .stream()
             .map(loanMapper::toDTO)

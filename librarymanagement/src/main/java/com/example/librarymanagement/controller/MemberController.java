@@ -1,4 +1,3 @@
-
 package com.example.librarymanagement.controller;
 
 import java.util.List;
@@ -25,21 +24,18 @@ public class MemberController {
     @PostMapping
     public ResponseEntity<MemberResponseDTO> addMember(
             @Valid @RequestBody MemberRequestDTO dto) {
-
         return ResponseEntity.status(HttpStatus.CREATED)
             .body(memberService.addMember(dto));
     }
 
     @GetMapping
     public ResponseEntity<List<MemberResponseDTO>> getAllMembers() {
-
         return ResponseEntity.ok(memberService.getAllMembers());
     }
 
     @GetMapping("/{id}")
     public ResponseEntity<MemberResponseDTO> getMemberById(
             @PathVariable Long id) {
-
         return ResponseEntity.ok(
             memberService.getMemberById(id)
         );
@@ -49,7 +45,6 @@ public class MemberController {
     public ResponseEntity<MemberResponseDTO> updateMember(
             @PathVariable Long id,
             @Valid @RequestBody MemberRequestDTO dto) {
-
         return ResponseEntity.ok(
             memberService.updateMember(id, dto)
         );
@@ -64,4 +59,3 @@ public class MemberController {
         return ResponseEntity.ok("Member deleted successfully");
     }
 }
-
