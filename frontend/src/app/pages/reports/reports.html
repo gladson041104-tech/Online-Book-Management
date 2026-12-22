@@ -1,0 +1,109 @@
+<div class="headline">
+  <div>
+    <p class="eyebrow">Circulation & fines</p>
+    <h1>Reports</h1>
+  </div>
+  <button class="btn primary" [disabled]="!filtered().length" (click)="download()">
+    <i aria-hidden="true" class="bi bi-download"></i>Export CSV
+  </button>
+</div>
+<section class="stats summaries">
+  <div class="panel stat">
+    <div>
+      Issued<strong>{{ totals().loans }}</strong>
+    </div>
+  </div>
+  <div class="panel stat">
+    <div>
+      Returned<strong>{{ totals().returned }}</strong>
+    </div>
+  </div>
+  <div class="panel stat">
+    <div>
+      Unpaid on returns<strong>{{ totals().due | currency: 'INR' }}</strong>
+    </div>
+  </div>
+  <div class="panel stat">
+    <div>
+      Fines paid<strong>{{ totals().paid | currency: 'INR' }}</strong>
+    </div>
+  </div>
+</section>
+<section class="panel">
+  <div class="toolbar date-filters">
+    <label
+      >Issued from<input
+        type="date"
+        [ngModel]="from()"
+        (ngModelChange)="from.set($event); search('')"
+    /></label>
+    <label
+      >Issued through<input
+        type="date"
+        [ngModel]="to()"
+        (ngModelChange)="to.set($event); search('')"
+    /></label>
+    <label
+      >Loan status<select [ngModel]="group()" (ngModelChange)="group.set($event); search('')">
+        @for (g of groups; track g) {
+          <option>{{ g }}</option>
+        }
+      </select></label
+    >
+    <button class="btn ghost" (click)="group.set('All'); from.set(''); to.set(''); search('')">
+      Reset
+    </button>
+  </div>
+  @if (invalid()) {
+    <p class="warning" role="alert">Choose an end date on or after the start date.</p>
+  }
+  <div class="scroll">
+    <table>
+      <thead>
+        <tr>
+          <th>Title & borrower</th>
+          <th>Issued</th>
+          <th>Due</th>
+          <th>Returned</th>
+          <th>Status</th>
+          <th>Fine</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (l of visible(); track l.id) {
+          <tr>
+            <td>
+              <b>{{ l.bookTitle }}</b><small>{{ l.memberName }}</small>
+            </td>
+            <td>{{ l.issueDate | date: 'dd MMM y' }}</td>
+            <td>{{ l.dueDate | date: 'dd MMM y' }}</td>
+            <td>{{ (l.returnDate | date: 'dd MMM y') || '—' }}</td>
+            <td>{{ status(l) }}</td>
+            <td>
+              {{ l.fine | currency: 'INR'
+              }}<small>{{
+                l.finePaid ? 'Paid' : l.fine ? (l.returnDate ? 'Due' : 'Accruing') : ''
+              }}</small>
+            </td>
+          </tr>
+        } @empty {
+          <tr>
+            <td colspan="6" class="empty-cell">No loans in this selection.</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+  <div class="pager spread">
+    <span>{{ filtered().length }} {{ filtered().length === 1 ? 'result' : 'results' }}</span>
+    <div class="rowline">
+      <button class="icon" aria-label="Previous page" [disabled]="page() <= 1" (click)="move(-1)">
+        <i aria-hidden="true" class="bi bi-chevron-left"></i>
+      </button>
+      {{ page() }} / {{ pages() }}
+      <button class="icon" aria-label="Next page" [disabled]="page() >= pages()" (click)="move(1)">
+        <i aria-hidden="true" class="bi bi-chevron-right"></i>
+      </button>
+    </div>
+  </div>
+</section>

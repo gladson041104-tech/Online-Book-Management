@@ -1,6 +1,6 @@
-
 package com.example.librarymanagement.dto;
 
+import java.math.BigDecimal;
 import java.time.LocalDate;
 
 public class LoanResponseDTO {
@@ -14,6 +14,16 @@ public class LoanResponseDTO {
     private LocalDate dueDate;
     private LocalDate returnDate;
     private String status;
+
+    private long overdueDays;
+    private BigDecimal fine;
+    private boolean finePaid;
+    public long getOverdueDays() { return overdueDays; }
+    public void setOverdueDays(long days) { overdueDays = days; }
+    public BigDecimal getFine() { return fine; }
+    public void setFine(BigDecimal value) { fine = value; }
+    public boolean isFinePaid() { return finePaid; }
+    public void setFinePaid(boolean value) { finePaid = value; }
 
     public Long getId() {
         return id;

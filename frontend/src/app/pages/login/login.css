@@ -1,0 +1,256 @@
+.signin {
+  min-height: 100dvh;
+  display: grid;
+  grid-template-columns: 47% 1fr;
+  background: #fdfcf9;
+}
+.cover {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  padding: clamp(36px, 5vw, 80px);
+  background: #113e35;
+  color: #fff8e7;
+}
+.logo {
+  font-size: 27px;
+  z-index: 1;
+}
+.cover-title {
+  margin: auto 0 0;
+  z-index: 1;
+}
+.eyebrow {
+  color: #f8c881;
+}
+.cover h1 {
+  color: inherit;
+  font:
+    normal clamp(48px, 5.9vw, 110px)/1.03 Georgia,
+    serif;
+  letter-spacing: -0.045em;
+}
+h1 em {
+  color: #f5ce8f;
+}
+.art {
+  position: relative;
+  aspect-ratio: 1.48;
+  margin: 5% 0 0;
+  box-shadow: 0 1px #a1bb9a;
+}
+.sun {
+  position: absolute;
+  right: 8%;
+  width: 17%;
+  aspect-ratio: 1;
+  top: 8%;
+  border-radius: 50%;
+  background: #f5c57b;
+}
+.arch {
+  position: absolute;
+  inset: -1% -1% 0 16%;
+  background: #205749;
+  z-index: -1;
+  border-radius: 45vw 45vw 0 0;
+  outline: 1px solid #78a28c69;
+  outline-offset: 14px;
+}
+.stack {
+  width: 46%;
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  height: 48%;
+}
+.stack b {
+  display: block;
+  height: 33.33%;
+  background: repeating-linear-gradient(#f3deba 0 3px, #e0ca9e 3px 4px);
+  border: 5px solid #ce7550;
+  border-right: 0;
+  border-radius: 2vw 0 0 2vw;
+}
+.stack b:first-child {
+  margin-left: 13%;
+  border-color: #679783;
+}
+.stack b:nth-child(2) {
+  margin-right: 10%;
+  transform: rotateY(180deg);
+  border-color: #e7aa4c;
+}
+.shelf {
+  position: absolute;
+  inset: 22% 18% 0 47%;
+  display: flex;
+  gap: 2%;
+  align-items: end;
+}
+.shelf span {
+  width: 20%;
+  height: 80%;
+  background: #e5a04c;
+  border-radius: 4px 4px 0 0;
+  position: relative;
+}
+.shelf span:before,
+.shelf span:after {
+  content: '';
+  position: absolute;
+  inset: 8% 0 auto;
+  height: 6%;
+  border-block: 2px solid #fff3d5ad;
+}
+.shelf span:after {
+  top: 86%;
+}
+.shelf span:nth-child(2) {
+  background: #d76f49;
+  height: 98%;
+}
+.shelf span:nth-child(3) {
+  width: 11%;
+  background: #9ebcab;
+  height: 76%;
+}
+.shelf span:nth-child(4) {
+  background: #f0cd86;
+  height: 68%;
+}
+.shelf span:nth-child(5) {
+  height: 86%;
+  background: #7ca795;
+  transform: rotate(10deg);
+  transform-origin: bottom left;
+}
+.flower {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: 19%;
+  height: 39%;
+}
+.flower b {
+  background: #cb6946;
+  position: absolute;
+  inset: 38% 0 0;
+  border-radius: 6% 6% 50% 50%;
+}
+.flower i {
+  position: absolute;
+  bottom: 44%;
+  width: 28%;
+  height: 76%;
+  left: 38%;
+  transform-origin: bottom;
+  background: #9bc296;
+  border-radius: 0 90%;
+  transform: rotate(-46deg);
+}
+.flower i:nth-child(2) {
+  transform: rotate(59deg);
+  height: 77%;
+}
+.flower i:nth-child(3) {
+  transform: rotate(5deg);
+  height: 84%;
+  background: #71a584;
+}
+.flower i:nth-child(4) {
+  transform: rotate(29deg);
+  background: #c3cd90;
+}
+.form-side {
+  display: grid;
+  place-items: center;
+  padding: 40px 8%;
+}
+form {
+  max-width: 382px;
+  width: 100%;
+}
+.key {
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  color: var(--green);
+  background: #dfede6;
+  border-radius: 15px;
+  font-size: 24px;
+  margin-bottom: 24px;
+}
+h2 {
+  font:
+    normal 42px/1.15 Georgia,
+    serif;
+  letter-spacing: -1.5px;
+}
+form > p {
+  font-size: 15px;
+  margin-bottom: 34px;
+}
+form > label {
+  margin: 20px 0 8px;
+}
+.field {
+  position: relative;
+}
+.field > i {
+  position: absolute;
+  left: 16px;
+  top: 13px;
+  color: #74827c;
+}
+.field input {
+  padding: 0 46px;
+  height: 50px;
+}
+.field button {
+  position: absolute;
+  right: 7px;
+  top: 7px;
+}
+.submit {
+  margin: 26px 0;
+  width: 100%;
+  height: 50px;
+}
+.hint {
+  font-size: 13px;
+  text-align: center;
+  color: #65716d;
+}
+.hint i {
+  margin-right: 4px;
+}
+.warning {
+  margin-top: 15px;
+}
+@media (max-width: 760px) {
+  .signin {
+    display: flex;
+    flex-direction: column;
+  }
+  .cover {
+    padding: 20px 7%;
+  }
+  .logo {
+    font-size: 22px;
+  }
+  .art,
+  .cover-title {
+    display: none;
+  }
+  .form-side {
+    flex: 1;
+    padding: 42px 7%;
+  }
+  h2 {
+    font-size: 36px;
+  }
+}

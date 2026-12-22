@@ -1,9 +1,9 @@
-
 package com.example.librarymanagement.entity;
 
-import java.time.LocalDate;
-
 import jakarta.persistence.*;
+import java.math.BigDecimal;
+import java.time.LocalDate;
+import java.time.temporal.ChronoUnit;
 
 @Entity
 @Table(name = "loans")
@@ -13,11 +13,11 @@ public class Loan {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @ManyToOne(fetch = FetchType.EAGER)
+    @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "book_id", nullable = false)
     private Book book;
 
-    @ManyToOne(fetch = FetchType.EAGER)
+    @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "member_id", nullable = false)
     private Member member;
 
@@ -28,6 +28,25 @@ public class Loan {
     private LocalDate returnDate;
 
     private String status;
+
+    @Column(precision = 7, scale = 2)
+    private BigDecimal dailyFine;
+    private Boolean finePaid;
+
+    public void setDailyFine(BigDecimal value) { dailyFine = value; }
+    public void setFinePaid(boolean value) { finePaid = value; }
+    public boolean isFinePaid() { return Boolean.TRUE.equals(finePaid); }
+
+    public long overdueDays(LocalDate today) {
+        if (dueDate == null) return 0;
+        return Math.max(0, ChronoUnit.DAYS.between(
+                dueDate, returnDate == null ? today : returnDate));
+    }
+
+    public BigDecimal fine(LocalDate today) {
+        if (dailyFine == null) return BigDecimal.ZERO;
+        return dailyFine.multiply(BigDecimal.valueOf(overdueDays(today)));
+    }
 
     public Loan() {
     }

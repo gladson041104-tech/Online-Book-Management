@@ -1,23 +1,28 @@
-
 package com.example.librarymanagement.dto;
 
 import jakarta.validation.constraints.*;
+import jakarta.validation.constraints.Max;
+import jakarta.validation.constraints.Size;
 
 public class BookRequestDTO {
 
     @NotBlank(message = "Title is required")
+    @Size(max=255)
     private String title;
 
     @NotBlank(message = "Author is required")
+    @Size(max=255)
     private String author;
 
     @NotBlank(message = "ISBN is required")
+    @Size(max=255)
     private String isbn;
 
     private String category;
 
     @NotNull
     @Min(0)
+    @Max(1000000)
     private Integer totalCopies;
 
     public String getTitle() {

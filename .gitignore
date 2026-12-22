@@ -1,0 +1,24 @@
+# Local configuration and application data
+.env
+.env.*
+!.env.example
+**/application-local.*
+**/application-secrets.*
+**/library-data/
+**/.librarypro/
+*.db
+*.log
+*.pem
+*.p12
+*.key
+*.jks
+*.sql
+*.jar
+*.zip
+*.bundle
+*.postman_environment.json
+*.local.*
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db

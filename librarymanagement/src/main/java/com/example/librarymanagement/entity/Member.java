@@ -1,8 +1,10 @@
-
 package com.example.librarymanagement.entity;
 
+import com.fasterxml.jackson.annotation.JsonProperty;
+
 import jakarta.persistence.*;
-import jakarta.validation.constraints.*;
+import jakarta.validation.constraints.Email;
+import jakarta.validation.constraints.NotBlank;
 
 @Entity
 @Table(name = "members")
@@ -15,7 +17,7 @@ public class Member {
     @NotBlank
     private String name;
 
-    @Column(unique = true)
+    @Column(unique = true, nullable = false)
     @Email
     @NotBlank
     private String email;
@@ -23,6 +25,23 @@ public class Member {
     private String phone;
 
     private String address;
+
+    @NotBlank
+    @JsonProperty(access = JsonProperty.Access.WRITE_ONLY)
+    @Column(nullable = false)
+    private String password;
+
+    private String role = "ROLE_USER";
+
+    private Integer sessionVersion = 0;
+
+    public int getSessionVersion() {
+        return sessionVersion == null ? 0 : sessionVersion;
+    }
+
+    public void endSessions() {
+        sessionVersion = getSessionVersion() + 1;
+    }
 
     public Member() {
     }
@@ -73,5 +92,21 @@ public class Member {
 
     public void setAddress(String address) {
         this.address = address;
+    }
+
+    public String getPassword() {
+        return password;
+    }
+
+    public void setPassword(String password) {
+        this.password = password;
+    }
+
+    public String getRole() {
+        return role;
+    }
+
+    public void setRole(String role) {
+        this.role = role;
     }
 }

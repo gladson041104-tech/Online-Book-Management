@@ -1,0 +1,150 @@
+<div class="headline">
+  <div>
+    <p class="eyebrow">{{ today | date: 'EEEE, d MMMM y' }}</p>
+    <h1>Dashboard</h1>
+  </div>
+  <div class="actions">
+    <a class="btn ghost" routerLink="/admin/books" [queryParams]="{ new: 1 }"
+      ><i aria-hidden="true" class="bi bi-plus-lg"></i>Add book</a
+    >
+    <a class="btn primary" routerLink="/admin/loans" [queryParams]="{ issue: 1 }"
+      ><i aria-hidden="true" class="bi bi-arrow-left-right"></i>Issue book</a
+    >
+  </div>
+</div>
+<section class="stats">
+  <a class="panel stat" routerLink="/admin/books"
+    ><span class="tile"><i aria-hidden="true" class="bi bi-book"></i></span>
+    <div>
+      Book titles<strong>{{ lib.summary().totalBooks }}</strong>
+    </div></a
+  >
+  <a class="panel stat" routerLink="/admin/members"
+    ><span class="tile purple"><i aria-hidden="true" class="bi bi-people"></i></span>
+    <div>
+      Members<strong>{{ lib.summary().totalMembers }}</strong>
+    </div></a
+  >
+  <a class="panel stat" routerLink="/admin/loans" [queryParams]="{ filter: 'Active' }"
+    ><span class="tile amber"><i aria-hidden="true" class="bi bi-arrow-up-right-square"></i></span>
+    <div>
+      On loan<strong>{{ lib.summary().issuedBooks }}</strong>
+    </div></a
+  >
+  <a class="panel stat" routerLink="/admin/loans" [queryParams]="{ filter: 'Overdue' }"
+    ><span class="tile red"><i aria-hidden="true" class="bi bi-clock-history"></i></span>
+    <div>
+      Overdue<strong>{{ lib.summary().overdueBooks }}</strong>
+    </div></a
+  >
+</section>
+@if (!lib.books().length || !lib.members().length) {
+  <section class="setup spread">
+    <div>
+      <h2>Set up your library</h2>
+      <p>
+        {{
+          !lib.books().length
+            ? 'Add your first title and the number of copies on your shelves.'
+            : 'Register a member to start issuing books.'
+        }}
+      </p>
+    </div>
+    <a
+      class="btn primary"
+      [routerLink]="!lib.books().length ? '/admin/books' : '/admin/members'"
+      [queryParams]="{ new: 1 }"
+      >{{ !lib.books().length ? 'Add first book' : 'Add member' }}
+      <i aria-hidden="true" class="bi bi-arrow-right"></i
+    ></a>
+  </section>
+}
+<div class="grid-two">
+  <section class="panel inset">
+    <div class="spread">
+      <h2>Circulation</h2>
+      <div class="legend"><span>Issued</span><span>Returned</span></div>
+    </div>
+    <div class="bars" aria-label="Monthly loans and returns">
+      @for (m of months(); track m.month) {
+        <div
+          class="bar-group"
+          [title]="m.month + ': ' + m.issues + ' issued, ' + m.returns + ' returned'"
+        >
+          <span [style.height.%]="m.issuesPct"
+            ><b>{{ m.issues || '' }}</b></span
+          ><span [style.height.%]="m.returnsPct"
+            ><b>{{ m.returns || '' }}</b></span
+          ><small>{{ m.month }}</small>
+        </div>
+      }
+      @if (!lib.loans().length) {
+        <span class="no-bars">No loans recorded yet</span>
+      }
+    </div>
+  </section>
+  <section class="panel inset">
+    <div class="spread">
+      <h2>Top categories</h2>
+      <a routerLink="/admin/categories" class="link"
+        >View all <i aria-hidden="true" class="bi bi-arrow-up-right"></i
+      ></a>
+    </div>
+    @for (g of groups(); track g.name) {
+      <div class="distribution">
+        <div class="spread">
+          <span>{{ g.name }}</span><b>{{ g.count }}</b>
+        </div>
+        <div class="track"><div [style.width.%]="g.percent"></div></div>
+      </div>
+    } @empty {
+      <div class="empty">
+        <i aria-hidden="true" class="bi bi-collection"></i>Categories appear as books are added.
+      </div>
+    }
+  </section>
+  <section class="panel inset">
+    <div class="spread">
+      <h2>Recently added books</h2>
+      <a routerLink="/admin/books" class="link"
+        >Catalogue <i aria-hidden="true" class="bi bi-arrow-up-right"></i
+      ></a>
+    </div>
+    @for (b of lib.summary().recentBooks; track b.id) {
+      <a class="entry" routerLink="/admin/books" [queryParams]="{ q: b.isbn }"
+        ><span class="spine"></span>
+        <div class="grow">
+          <b>{{ b.title }}</b><small>{{ b.author }}</small>
+        </div>
+        <span class="pill" [class.orange]="!b.availableCopies"
+          >{{ b.availableCopies }} available</span
+        ></a
+      >
+    } @empty {
+      <div class="empty">
+        <i aria-hidden="true" class="bi bi-journals"></i>Your catalogue is empty.
+      </div>
+    }
+  </section>
+  <section class="panel inset">
+    <div class="spread">
+      <h2>New members</h2>
+      <a routerLink="/admin/members" class="link"
+        >View all <i aria-hidden="true" class="bi bi-arrow-up-right"></i
+      ></a>
+    </div>
+    @for (m of lib.summary().recentMembers; track m.id) {
+      <a class="entry" routerLink="/admin/members" [queryParams]="{ q: m.email }"
+        ><div class="avatar">{{ m.name.charAt(0) }}</div>
+        <div class="grow">
+          <b>{{ m.name }}</b><small>{{ m.email }}</small>
+        </div>
+        <i aria-hidden="true" class="bi bi-chevron-right"></i
+      ></a>
+    } @empty {
+      <div class="empty">
+        <i aria-hidden="true" class="bi bi-people"></i>No members registered yet.
+      </div>
+    }
+  </section>
+</div>

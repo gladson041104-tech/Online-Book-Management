@@ -1,10 +1,9 @@
-
 package com.example.librarymanagement.mapper;
-
-import org.springframework.stereotype.Component;
 
 import com.example.librarymanagement.dto.LoanResponseDTO;
 import com.example.librarymanagement.entity.Loan;
+import java.time.LocalDate;
+import org.springframework.stereotype.Component;
 
 @Component
 public class LoanMapper {
@@ -22,6 +21,10 @@ public class LoanMapper {
         dto.setDueDate(loan.getDueDate());
         dto.setReturnDate(loan.getReturnDate());
         dto.setStatus(loan.getStatus());
+        var today = LocalDate.now();
+        dto.setOverdueDays(loan.overdueDays(today));
+        dto.setFine(loan.fine(today));
+        dto.setFinePaid(loan.isFinePaid());
 
         return dto;
     }
